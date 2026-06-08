@@ -6,6 +6,7 @@
   <title>Markdown for Slackers</title>
   <style>
     :root {
+      --settings-width: 25%;
       --bg: #ffffff;
       --bg-2: #f7f7f7;
       --bg-3: #ebebeb;
@@ -17,7 +18,7 @@
       --btn-bg: #e8e8e8;
       --btn-hover: #dadada;
       --success: #27ae60;
-      --shadow: rgba(0,0,0,0.07);
+      --shadow: rgba(0,0,0,0.045);
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -48,41 +49,157 @@
 
     /* ── Header ── */
     header {
-      padding: 10px 14px 9px;
+      padding: 14px 18px 12px;
       background: var(--bg-2);
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
+      text-align: center;
     }
-    h1 { font-size: 15px; font-weight: 600; }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      flex-wrap: wrap;
+      color: var(--text);
+      font-size: clamp(28px, 4vw, 48px);
+      font-weight: 800;
+      line-height: 1;
+    }
+    .brand-markdown,
+    .brand-slackers {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-markdown {
+      letter-spacing: -0.02em;
+    }
+    .markdown-logo {
+      width: 1.45em;
+      height: 0.92em;
+      flex: 0 0 auto;
+      color: var(--text);
+    }
+    .brand-for {
+      color: var(--accent);
+      font-family: "Snell Roundhand", "Brush Script MT", "Segoe Script", cursive;
+      font-size: 1.15em;
+      font-weight: 500;
+      line-height: 0.85;
+      transform: rotate(-5deg);
+    }
+    .brand-slackers {
+      font-weight: 900;
+      letter-spacing: -0.035em;
+    }
+    .slack-logo {
+      width: 0.95em;
+      height: 0.95em;
+      flex: 0 0 auto;
+    }
     .subtitle {
       font-size: 11.5px;
       color: var(--text-2);
-      margin-top: 3px;
+      margin-top: 8px;
       line-height: 1.5;
     }
-    #settings-summary {
-      display: inline-block;
-      font-size: 11px;
-      color: var(--text-2);
-      margin-top: 4px;
-      cursor: pointer;
-      text-decoration: underline dotted;
-      text-underline-offset: 2px;
-      opacity: 0.8;
-    }
-    #settings-summary:hover { color: var(--text); opacity: 1; }
 
-    /* ── Settings ── */
-    #settings-panel {
-      display: none;
-      flex-wrap: wrap;
-      gap: 6px 20px;
-      padding: 10px 14px;
+    .subtitle kbd { text-transform: none; }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ── Split panes ── */
+    .main {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .pane {
+      flex: 1 1 0;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .pane.output-pane { border-top: 1px solid var(--border); }
+    .pane-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.045em;
+      color: var(--text-2);
+      padding: 7px 12px;
       background: var(--bg-2);
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
     }
+
+    /* ── Settings ── */
+    .settings-strip {
+      width: calc(100% - 28px);
+      min-width: 0;
+      max-width: none;
+      max-height: 24vh;
+      margin: 10px 14px;
+      flex-shrink: 0;
+      overflow-y: auto;
+      text-align: left;
+    }
+    #settings-summary {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      width: 100%;
+      min-height: 34px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg-2);
+      color: var(--text-2);
+      cursor: pointer;
+      font: inherit;
+      font-size: 11.5px;
+      line-height: 1.35;
+      text-align: left;
+    }
+    #settings-summary::before {
+      content: "▶";
+      flex: 0 0 auto;
+      font-size: 9px;
+      transition: transform 0.15s;
+    }
+    #settings-summary[aria-expanded="true"]::before {
+      transform: rotate(90deg);
+    }
+    #settings-summary:hover {
+      background: var(--bg-3);
+      color: var(--text);
+    }
+    #settings-panel {
+      display: none;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 0 2px;
+      background: var(--bg-2);
+      flex-shrink: 0;
+    }
     #settings-panel.open { display: flex; }
+    .settings-resizer { display: none; }
     .setting-item {
       display: flex;
       align-items: center;
@@ -92,33 +209,12 @@
       cursor: pointer;
       user-select: none;
     }
+    .setting-item span {
+      font-size: 11px;
+      opacity: 0.65;
+    }
     .setting-item:hover { color: var(--text); }
     .setting-item input[type=checkbox] { cursor: pointer; accent-color: var(--accent); }
-
-    /* ── Split panes ── */
-    .main {
-      display: flex;
-      flex: 1;
-      overflow: hidden;
-    }
-    .pane {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    .pane + .pane { border-left: 1px solid var(--border); }
-    .pane-label {
-      font-size: 10.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: var(--text-2);
-      padding: 7px 12px;
-      background: var(--bg-2);
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
-    }
     textarea {
       flex: 1;
       width: 100%;
@@ -129,8 +225,39 @@
       font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
       font-size: 12.5px;
       line-height: 1.65;
-      background: var(--bg);
+      position: relative;
+      z-index: 1;
+      background: transparent;
       color: var(--text);
+    }
+    .pane-watermark {
+      position: absolute;
+      z-index: 0;
+      top: 29px;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: var(--watermark-opacity, 0.5);
+      transition: opacity 140ms ease-out;
+    }
+    .pane-watermark svg {
+      display: block;
+      max-width: 86%;
+      max-height: 86%;
+    }
+    .markdown-watermark svg {
+      width: var(--input-watermark-size, 260px);
+      height: auto;
+      color: #1a1a1a;
+    }
+    @media (prefers-color-scheme: dark) {
+      .markdown-watermark svg {
+        color: #fff;
+      }
     }
     textarea::placeholder { color: var(--text-2); opacity: 0.7; }
 
@@ -139,11 +266,17 @@
       flex: 1;
       overflow-y: auto;
       padding: 12px 14px;
-      background: var(--bg);
+      position: relative;
+      z-index: 1;
+      background: transparent;
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
       font-size: 13.5px;
       line-height: 1.6;
+    }
+    .slack-watermark svg {
+      width: var(--output-watermark-size, 260px);
+      height: var(--output-watermark-size, 260px);
     }
     #output-preview:empty::before {
       content: 'Converted output will appear here…';
@@ -219,6 +352,12 @@
       flex-shrink: 0;
     }
     .action-bar .spacer { flex: 1 1 auto; min-width: 0; }
+    .copy-actions {
+      display: flex;
+      flex: 0 0 auto;
+      gap: 8px;
+      margin-left: auto;
+    }
     .char-count {
       min-width: 0;
       overflow: hidden;
@@ -280,7 +419,7 @@
       font-size: 10.5px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.07em;
+      letter-spacing: 0.045em;
       color: var(--text-2);
       margin-bottom: 6px;
     }
@@ -297,46 +436,185 @@
       font-size: 11px;
       color: var(--text);
     }
+    @media (max-width: 900px) {
+      header { padding: 12px 12px 10px; }
+      .brand-title {
+        gap: 8px;
+        font-size: clamp(24px, 7vw, 36px);
+      }
+      .settings-strip {
+        width: calc(100% - 24px);
+        min-width: 0;
+        max-width: none;
+        max-height: 26vh;
+        margin: 8px 12px;
+      }
+      button.btn { padding-inline: 10px; }
+    }
+    @media (min-width: 1024px) {
+      .main {
+        flex-direction: row;
+      }
+      .pane {
+        flex: 1 1 37.5%;
+      }
+      .pane.input-pane {
+        border-right: 1px solid var(--border);
+      }
+      .pane.output-pane {
+        border-top: none;
+        border-left: 1px solid var(--border);
+      }
+      .settings-strip {
+        position: relative;
+        width: var(--settings-width);
+        min-width: 220px;
+        max-width: none;
+        max-height: none;
+        margin: 0;
+        padding: 12px 14px;
+        background: var(--bg);
+        overflow: visible;
+      }
+      #settings-summary {
+        display: none;
+      }
+      #settings-panel {
+        display: flex;
+        background: var(--bg);
+        max-height: calc(100vh - 220px);
+        overflow-y: auto;
+      }
+      .settings-resizer {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        z-index: 2;
+        display: block;
+        width: 11px;
+        cursor: col-resize;
+        touch-action: none;
+      }
+      .settings-resizer::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 3px;
+        height: 34px;
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        transform: translate(-50%, -50%);
+        opacity: 0.8;
+      }
+      .settings-resizer:hover::before,
+      .settings-resizer.is-dragging::before {
+        border-color: var(--accent);
+      }
+      .settings-resizer-left {
+        left: -6px;
+      }
+      .settings-resizer-right {
+        right: -6px;
+      }
+      body.resizing-settings {
+        cursor: col-resize;
+        user-select: none;
+      }
+    }
+    @media (max-width: 520px) {
+      .action-bar { gap: 7px; }
+      button.btn {
+        padding-inline: 8px;
+        font-size: 11.5px;
+      }
+      .copy-actions { gap: 7px; }
+    }
   </style>
 </head>
 <body>
 
 <header>
-  <h1>Markdown for Slackers</h1>
-  <p class="subtitle">Paste your Markdown from wherever, including Claude Code terminals (<kbd>cmd+shift+c</kbd> for Ghostty) and get it Slack-friendly</p>
-  <div id="settings-summary"></div>
+  <h1 class="brand-title" aria-label="Markdown for Slackers">
+    <span class="brand-markdown" aria-hidden="true">
+      <svg class="markdown-logo" viewBox="0 0 208 128" role="img" focusable="false">
+        <rect x="8" y="18" width="192" height="92" rx="10" fill="none" stroke="currentColor" stroke-width="14"/>
+        <path d="M37 90V45h15l18 23 18-23h15v45H87V68L70 90 53 68v22H37z" fill="currentColor"/>
+        <path d="M139 45h18v24h20l-29 28-29-28h20V45z" fill="currentColor"/>
+      </svg>
+      <span>Markdown</span>
+    </span>
+    <span class="brand-for" aria-hidden="true">for</span>
+    <span class="brand-slackers" aria-hidden="true">
+      <svg class="slack-logo" viewBox="0 0 122.8 122.8" role="img" focusable="false">
+        <path fill="#36C5F0" d="M30.3 77.2c0 8.4-6.8 15.2-15.2 15.2S0 85.6 0 77.2 6.8 62 15.2 62h15.2v15.2z"/>
+        <path fill="#36C5F0" d="M37.9 77.2c0-8.4 6.8-15.2 15.2-15.2s15.2 6.8 15.2 15.2v38c0 8.4-6.8 15.2-15.2 15.2s-15.2-6.8-15.2-15.2v-38z"/>
+        <path fill="#2EB67D" d="M45.5 30.3c-8.4 0-15.2-6.8-15.2-15.2S37.1 0 45.5 0s15.2 6.8 15.2 15.2v15.2H45.5z"/>
+        <path fill="#2EB67D" d="M45.5 37.9c8.4 0 15.2 6.8 15.2 15.2s-6.8 15.2-15.2 15.2h-38C-.8 68.3-7.6 61.5-7.6 53.1S-.8 37.9 7.6 37.9h37.9z" transform="translate(7.6)"/>
+        <path fill="#ECB22E" d="M92.4 45.5c0-8.4 6.8-15.2 15.2-15.2s15.2 6.8 15.2 15.2-6.8 15.2-15.2 15.2H92.4V45.5z"/>
+        <path fill="#ECB22E" d="M84.8 45.5c0 8.4-6.8 15.2-15.2 15.2s-15.2-6.8-15.2-15.2v-38C54.4-.8 61.2-7.6 69.6-7.6S84.8-.8 84.8 7.6v37.9z" transform="translate(0 7.6)"/>
+        <path fill="#E01E5A" d="M77.2 92.4c8.4 0 15.2 6.8 15.2 15.2s-6.8 15.2-15.2 15.2S62 116 62 107.6V92.4h15.2z"/>
+        <path fill="#E01E5A" d="M77.2 84.8c-8.4 0-15.2-6.8-15.2-15.2s6.8-15.2 15.2-15.2h38c8.4 0 15.2 6.8 15.2 15.2s-6.8 15.2-15.2 15.2h-38z" transform="translate(-7.6 0)"/>
+      </svg>
+      <span>Slackers</span>
+    </span>
+  </h1>
+  <p class="subtitle">Get Slack-friendly formatting by pasting your Markdown from wherever, including Claude Code and Codex terminals (<kbd>cmd+shift+c</kbd> for Ghostty)</p>
 </header>
 
-<div id="settings-panel">
-  <label class="setting-item">
-    <input type="checkbox" id="opt-strip-leading">
-    Strip leading whitespace <span style="font-size:11px;opacity:.6">(Ghostty/terminal artifact)</span>
-  </label>
-  <label class="setting-item">
-    <input type="checkbox" id="opt-unwrap">
-    Unwrap soft line breaks <span style="font-size:11px;opacity:.6">(terminal-wrapped paragraphs)</span>
-  </label>
-  <label class="setting-item">
-    <input type="checkbox" id="opt-strip-ansi">
-    Strip ANSI codes
-  </label>
-  <label class="setting-item">
-    <input type="checkbox" id="opt-normalize-indent">
-    Normalize code block indent
-  </label>
-  <label class="setting-item">
-    <input type="checkbox" id="opt-parse-emoji">
-    Parse emoji shortcodes
-  </label>
-</div>
-
 <div class="main">
-  <div class="pane">
+  <div class="pane input-pane">
     <div class="pane-label">Markdown Input</div>
+    <div class="pane-watermark markdown-watermark" id="input-watermark" aria-hidden="true">
+      <svg viewBox="0 0 208 128" focusable="false">
+        <rect x="8" y="18" width="192" height="92" rx="10" fill="none" stroke="currentColor" stroke-width="14"/>
+        <path d="M37 90V45h15l18 23 18-23h15v45H87V68L70 90 53 68v22H37z" fill="currentColor"/>
+        <path d="M139 45h18v24h20l-29 28-29-28h20V45z" fill="currentColor"/>
+      </svg>
+    </div>
     <textarea id="input" placeholder="Paste markdown here…" spellcheck="false" autofocus></textarea>
   </div>
-  <div class="pane">
+  <section class="settings-strip" id="settings-strip" aria-label="Conversion settings">
+    <div class="settings-resizer settings-resizer-left" data-side="left" aria-hidden="true"></div>
+    <button id="settings-summary" type="button" aria-expanded="false" aria-controls="settings-panel"></button>
+    <div id="settings-panel">
+      <label class="setting-item">
+        <input type="checkbox" id="opt-strip-leading">
+        Strip leading whitespace <span>(Ghostty/terminal artifact)</span>
+      </label>
+      <label class="setting-item">
+        <input type="checkbox" id="opt-unwrap">
+        Unwrap soft line breaks <span>(terminal-wrapped paragraphs)</span>
+      </label>
+      <label class="setting-item">
+        <input type="checkbox" id="opt-strip-ansi">
+        Strip ANSI codes
+      </label>
+      <label class="setting-item">
+        <input type="checkbox" id="opt-normalize-indent">
+        Normalize code block indent
+      </label>
+      <label class="setting-item">
+        <input type="checkbox" id="opt-parse-emoji">
+        Parse emoji shortcodes 😄
+      </label>
+    </div>
+    <div class="settings-resizer settings-resizer-right" data-side="right" aria-hidden="true"></div>
+  </section>
+  <div class="pane output-pane">
     <div class="pane-label">Slack Output (preview)</div>
+    <div class="pane-watermark slack-watermark" id="output-watermark" aria-hidden="true">
+      <svg viewBox="0 0 122.8 122.8" focusable="false">
+        <path fill="#36C5F0" d="M30.3 77.2c0 8.4-6.8 15.2-15.2 15.2S0 85.6 0 77.2 6.8 62 15.2 62h15.2v15.2z"/>
+        <path fill="#36C5F0" d="M37.9 77.2c0-8.4 6.8-15.2 15.2-15.2s15.2 6.8 15.2 15.2v38c0 8.4-6.8 15.2-15.2 15.2s-15.2-6.8-15.2-15.2v-38z"/>
+        <path fill="#2EB67D" d="M45.5 30.3c-8.4 0-15.2-6.8-15.2-15.2S37.1 0 45.5 0s15.2 6.8 15.2 15.2v15.2H45.5z"/>
+        <path fill="#2EB67D" d="M45.5 37.9c8.4 0 15.2 6.8 15.2 15.2s-6.8 15.2-15.2 15.2h-38C-.8 68.3-7.6 61.5-7.6 53.1S-.8 37.9 7.6 37.9h37.9z" transform="translate(7.6)"/>
+        <path fill="#ECB22E" d="M92.4 45.5c0-8.4 6.8-15.2 15.2-15.2s15.2 6.8 15.2 15.2-6.8 15.2-15.2 15.2H92.4V45.5z"/>
+        <path fill="#ECB22E" d="M84.8 45.5c0 8.4-6.8 15.2-15.2 15.2s-15.2-6.8-15.2-15.2v-38C54.4-.8 61.2-7.6 69.6-7.6S84.8-.8 84.8 7.6v37.9z" transform="translate(0 7.6)"/>
+        <path fill="#E01E5A" d="M77.2 92.4c8.4 0 15.2 6.8 15.2 15.2s-6.8 15.2-15.2 15.2S62 116 62 107.6V92.4h15.2z"/>
+        <path fill="#E01E5A" d="M77.2 84.8c-8.4 0-15.2-6.8-15.2-15.2s6.8-15.2 15.2-15.2h38c8.4 0 15.2 6.8 15.2 15.2s-6.8 15.2-15.2 15.2h-38z" transform="translate(-7.6 0)"/>
+      </svg>
+    </div>
     <div id="output-preview"></div>
   </div>
 </div>
@@ -345,8 +623,10 @@
   <button class="btn" id="btn-clear">Clear</button>
   <span class="char-count" id="char-count"></span>
   <div class="spacer"></div>
-  <button class="btn" id="btn-copy-mrkdwn">Copy as mrkdwn</button>
-  <button class="btn" id="btn-copy-rich">Copy as Rich Text</button>
+  <div class="copy-actions">
+    <button class="btn" id="btn-copy-mrkdwn">Copy as mrkdwn</button>
+    <button class="btn" id="btn-copy-rich">Copy as Rich Text</button>
+  </div>
 </div>
 
 <button id="tips-toggle"><span class="arrow">▶</span> Tips &amp; Shortcuts</button>
@@ -2873,12 +3153,53 @@ function convertToHTML(raw, opts) {
 const inputEl       = document.getElementById('input');
 const outputPreview = document.getElementById('output-preview');
 const charCountEl   = document.getElementById('char-count');
+const settingsStrip = document.getElementById('settings-strip');
+const inputWatermark = document.getElementById('input-watermark');
+const outputWatermark = document.getElementById('output-watermark');
 
 let lastMrkdwn = '';
 let lastHTML   = '';
 
+function getWatermarkOpacity() {
+  const length = inputEl.value.length;
+  const isColumnLayout = typeof window !== 'undefined' &&
+    window.matchMedia('(min-width: 1024px)').matches;
+  const knee = isColumnLayout ? 100 : 50;
+  const zeroAt = isColumnLayout ? 300 : 200;
+  if (length <= knee) return (0.5 - (length * (0.25 / knee))).toFixed(3);
+  if (length >= zeroAt) return '0';
+  const tail = (length - knee) / (zeroAt - knee);
+  return (0.25 * Math.pow(1 - tail, 2)).toFixed(3);
+}
+
+function syncWatermarkOpacity() {
+  if (!inputWatermark.style || !outputWatermark.style) return;
+  const opacity = getWatermarkOpacity();
+  document.documentElement.style.setProperty('--watermark-opacity', opacity);
+}
+
+function syncWatermarkSize(el, watermark, cssVar) {
+  if (!el || !watermark || !watermark.style || !el.getBoundingClientRect) return;
+  const rect = el.getBoundingClientRect();
+  const size = Math.round(Math.min(rect.width, rect.height) * 0.6);
+  if (size > 0) watermark.style.setProperty(cssVar, `${size}px`);
+}
+
+function syncWatermarks() {
+  syncWatermarkOpacity();
+  syncWatermarkSize(inputEl, inputWatermark, '--input-watermark-size');
+  syncWatermarkSize(outputPreview, outputWatermark, '--output-watermark-size');
+}
+
+if (typeof ResizeObserver !== 'undefined') {
+  const watermarkObserver = new ResizeObserver(syncWatermarks);
+  watermarkObserver.observe(inputEl);
+  watermarkObserver.observe(outputPreview);
+}
+
 function convert() {
   const opts = readOpts();
+  syncWatermarkOpacity();
   lastMrkdwn = convertToMrkdwn(inputEl.value, opts);
   lastHTML   = convertToHTML(inputEl.value, opts);
   const previewHTML = renderPreviewHTML(lastHTML, opts);
@@ -2912,12 +3233,79 @@ function updateSettingsSummary() {
 }
 
 document.getElementById('settings-summary').addEventListener('click', () => {
-  document.getElementById('settings-panel').classList.toggle('open');
+  const panel = document.getElementById('settings-panel');
+  const isOpen = panel.classList.toggle('open');
+  document.getElementById('settings-summary').setAttribute('aria-expanded', String(isOpen));
 });
 
 document.querySelectorAll('#settings-panel input[type=checkbox]').forEach(el => {
   el.addEventListener('change', () => { saveOpts(readOpts()); updateSettingsSummary(); convert(); });
 });
+
+// Settings column resizing on desktop layouts.
+const SETTINGS_WIDTH_KEY = 'md2slack_settings_width_v1';
+
+function clampSettingsWidth(px) {
+  const mainWidth = document.querySelector('.main').getBoundingClientRect().width;
+  const min = 220;
+  const max = Math.max(min, Math.min(mainWidth * 0.45, mainWidth - 440));
+  return Math.round(Math.min(max, Math.max(min, px)));
+}
+
+function setSettingsWidth(px, persist = true) {
+  const width = clampSettingsWidth(px);
+  document.documentElement.style.setProperty('--settings-width', `${width}px`);
+  if (persist) {
+    try { localStorage.setItem(SETTINGS_WIDTH_KEY, String(width)); } catch {}
+  }
+}
+
+function restoreSettingsWidth() {
+  try {
+    const saved = Number(localStorage.getItem(SETTINGS_WIDTH_KEY));
+    if (Number.isFinite(saved) && saved > 0) setSettingsWidth(saved, false);
+  } catch {}
+}
+
+document.querySelectorAll('.settings-resizer').forEach(handle => {
+  handle.addEventListener('pointerdown', event => {
+    if (!window.matchMedia('(min-width: 1024px)').matches) return;
+    event.preventDefault();
+
+    const side = handle.dataset.side;
+    const startX = event.clientX;
+    const startWidth = settingsStrip.getBoundingClientRect().width;
+
+    handle.setPointerCapture(event.pointerId);
+    handle.classList.add('is-dragging');
+    document.body.classList.add('resizing-settings');
+
+    const onMove = moveEvent => {
+      const delta = moveEvent.clientX - startX;
+      setSettingsWidth(startWidth + (side === 'right' ? delta : -delta));
+    };
+    const onUp = () => {
+      handle.classList.remove('is-dragging');
+      document.body.classList.remove('resizing-settings');
+      handle.removeEventListener('pointermove', onMove);
+      handle.removeEventListener('pointerup', onUp);
+      handle.removeEventListener('pointercancel', onUp);
+    };
+
+    handle.addEventListener('pointermove', onMove);
+    handle.addEventListener('pointerup', onUp);
+    handle.addEventListener('pointercancel', onUp);
+  });
+});
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('resize', () => {
+    syncWatermarks();
+    if (!window.matchMedia('(min-width: 1024px)').matches) return;
+    const current = settingsStrip.getBoundingClientRect().width;
+    setSettingsWidth(current);
+  });
+}
 
 // Tips toggle
 document.getElementById('tips-toggle').addEventListener('click', () => {
@@ -2932,6 +3320,7 @@ document.getElementById('btn-clear').addEventListener('click', () => {
   lastMrkdwn = '';
   lastHTML = '';
   charCountEl.textContent = '';
+  syncWatermarkOpacity();
   inputEl.focus();
 });
 
@@ -2985,6 +3374,8 @@ function flash(btn, label) {
 // ─── Init ──────────────────────────────────────────────────────────────────────
 
 applyOpts(loadOpts());
+restoreSettingsWidth();
+syncWatermarks();
 updateSettingsSummary();
 </script>
 </body>
