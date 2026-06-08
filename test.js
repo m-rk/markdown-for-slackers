@@ -43,8 +43,15 @@ const ctx = {
 vm.createContext(ctx);
 vm.runInContext(script, ctx);
 
-const { convertToMrkdwn, convertToHTML } = ctx;
-const opts = { stripLeading: true, unwrap: true, stripAnsi: true, normalizeIndent: true };
+const {
+  convertToMrkdwn,
+  convertToHTML,
+  renderPreviewHTML,
+  countUnknownEmojiInHTML,
+  getUnknownEmojiInfo,
+  formatUnknownEmojiSummary,
+} = ctx;
+const opts = { stripLeading: true, unwrap: true, stripAnsi: true, normalizeIndent: true, parseEmoji: true };
 
 let pass = 0, fail = 0;
 function assert(desc, actual, expected) {
@@ -55,6 +62,17 @@ function assert(desc, actual, expected) {
     console.error(`  ✗ ${desc}`);
     console.error(`    expected: ${JSON.stringify(expected)}`);
     console.error(`    actual:   ${JSON.stringify(actual)}`);
+    fail++;
+  }
+}
+function assertIncludes(desc, actual, expected) {
+  if (actual.includes(expected)) {
+    console.log(`  ✓ ${desc}`);
+    pass++;
+  } else {
+    console.error(`  ✗ ${desc}`);
+    console.error(`    expected to include: ${JSON.stringify(expected)}`);
+    console.error(`    actual:              ${JSON.stringify(actual)}`);
     fail++;
   }
 }
@@ -97,6 +115,47 @@ assert('strikethrough ~~text~~',              convertToMrkdwn('~~strike~~', opts
 assert('inline code',                         convertToMrkdwn('use `foo()`', opts),           'use `foo()`');
 assert('link',                                convertToMrkdwn('[Go1](https://go1.com)', opts), '<https://go1.com|Go1>');
 
+console.log('\nEmoji shortcodes');
+assert('emoji shortcode in mrkdwn',           convertToMrkdwn(':smile: ship it :rocket:', opts), '😄 ship it 🚀');
+assert('emoji shortcode in heading',          convertToMrkdwn('## Done :white_check_mark:', opts), '*Done ✅*');
+assert('Slack large color shape shortcode',   convertToMrkdwn(':large_green_circle: :large_yellow_square:', opts), '🟢 🟨');
+assert('newer Slack Unicode shortcode',       convertToMrkdwn(':face_with_raised_eyebrow:', opts), '🤨');
+assert('Slack shortcode alias',               convertToMrkdwn(':thumbsup: :+1:', opts), '👍 👍');
+assert('Slack skin tone composition',         convertToMrkdwn(':+1::skin-tone-2:', opts), '👍🏻');
+assert('unknown emoji unchanged',             convertToMrkdwn(':custom-party-parrot:', opts), ':custom-party-parrot:');
+assert('emoji parsing can be disabled',       convertToMrkdwn(':smile:', { ...opts, parseEmoji: false }), ':smile:');
+assert('emoji shortcode in inline code unchanged',
+  convertToMrkdwn('use `:smile:` here :rocket:', opts), 'use `:smile:` here 🚀');
+assert('emoji shortcode in code block unchanged',
+  convertToMrkdwn('```\n:smile:\n```', opts), '```\n:smile:\n```');
+assert('emoji shortcode in link label only',
+  convertToMrkdwn('[ship :rocket:](https://example.com/:rocket:)', opts), '<https://example.com/:rocket:|ship 🚀>');
+assert('literal less-than preserved while parsing emoji',
+  convertToMrkdwn('1 < 2 :smile:', opts), '1 < 2 😄');
+assert('emoji shortcode in comparison angle text',
+  convertToMrkdwn('a < b :rocket: > c', opts), 'a < b 🚀 > c');
+assert('unknown emoji unchanged in rich text copy HTML',
+  convertToHTML(':custom-party-parrot:', opts), '<p>:custom-party-parrot:</p>');
+assertIncludes('unknown emoji marked in preview only',
+  renderPreviewHTML(convertToHTML(':custom-party-parrot:', opts), opts),
+  '<span class="unknown-emoji"');
+assert('unknown emoji count excludes known shortcodes',
+  countUnknownEmojiInHTML(convertToHTML(':custom-party-parrot: :rocket:', opts), opts), 1);
+assert('unknown emoji count excludes code',
+  countUnknownEmojiInHTML(convertToHTML('`:custom-party-parrot:` :custom-party-parrot:', opts), opts), 1);
+assert('unknown emoji summary lists names',
+  formatUnknownEmojiSummary(getUnknownEmojiInfo(convertToHTML(':yey: :100-rainbow:', opts), opts)),
+  '2 unknown emoji (yey, 100-rainbow)');
+assert('unknown emoji summary keeps occurrence count with unique names',
+  formatUnknownEmojiSummary(getUnknownEmojiInfo(convertToHTML(':yey: :yey:', opts), opts)),
+  '2 unknown emoji (yey)');
+assert('unknown emoji summary lists all unique names for CSS overflow',
+  formatUnknownEmojiSummary(getUnknownEmojiInfo(convertToHTML(':one-custom: :two-custom: :three-custom: :four-custom:', opts), opts)),
+  '4 unknown emoji (one-custom, two-custom, three-custom, four-custom)');
+assert('unknown emoji preview disabled when parsing disabled',
+  renderPreviewHTML(convertToHTML(':custom-party-parrot:', { ...opts, parseEmoji: false }), { ...opts, parseEmoji: false }),
+  '<p>:custom-party-parrot:</p>');
+
 console.log('\nBlock elements');
 assert('unordered list bullet',               convertToMrkdwn('- item', opts),                '• item');
 assert('hr → separator',                      convertToMrkdwn('---', opts),                   '———');
@@ -135,6 +194,9 @@ console.log('\nHTML preview (convertToHTML)');
 assert('h3 with leading space → <h1>',   convertToHTML(' ### Root Cause', opts), '<h1>Root Cause</h1>');
 assert('h2 → <h1>',                      convertToHTML('## Summary', opts),      '<h1>Summary</h1>');
 assert('paragraph stripped in HTML',     convertToHTML(' A paragraph.', opts),   '<p>A paragraph.</p>');
+assert('emoji shortcode in HTML',        convertToHTML(':smile: ship it :rocket:', opts), '<p>😄 ship it 🚀</p>');
+assert('emoji shortcode in HTML code unchanged',
+  convertToHTML('use `:smile:` here :rocket:', opts), '<p>use <code>:smile:</code> here 🚀</p>');
 
 console.log('\nOrdered lists in HTML');
 assert('ordered list items have value attr',

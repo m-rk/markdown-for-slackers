@@ -17,6 +17,7 @@ Converts markdown to Slack's mrkdwn format:
 | `[text](url)` | `<url\|text>` |
 | `- item` | `• item` |
 | `---` | `———` |
+| `:rocket:` | `🚀` |
 | ` ``` `code` ``` ` | ` ``` `code` ``` ` (lang stripped) |
 | Tables | Fixed-width code block |
 
@@ -30,6 +31,7 @@ Two output modes:
 - **Unwrap soft line breaks** — merges terminal-wrapped lines back into paragraphs (default: on)
 - **Strip ANSI codes** — removes terminal escape sequences (default: on)
 - **Normalize code block indent** — re-indents code blocks to 2 spaces (default: on)
+- **Parse emoji shortcodes** — converts Unicode Slack/IamCal emoji shortcodes from Emojibase 17.0.0 like `:rocket:` and `:large_green_circle:` (default: on). Custom/unknown names stay unchanged in copied output and are highlighted only in the preview.
 
 ## Tips
 
