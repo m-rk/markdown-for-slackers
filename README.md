@@ -16,6 +16,7 @@ Converts markdown to Slack's mrkdwn format:
 | `# Heading` | `*Heading*` |
 | `[text](url)` | `<url\|text>` |
 | `- item` | `• item` |
+| `- [ ] todo` / `- [x] done` | `• ☐ todo` / `• ☑ done` |
 | `---` | `———` |
 | `:rocket:` | `🚀` |
 | ` ``` `code` ``` ` | ` ``` `code` ``` ` (lang stripped) |
@@ -30,7 +31,7 @@ Two output modes:
 - **Strip leading whitespace** — removes the leading space Ghostty and other terminals add when copying (default: on). With this off, lines starting with a space are treated as plain text per the markdown spec — so ` ### Heading` won't be converted to bold.
 - **Unwrap soft line breaks** — merges terminal-wrapped lines back into paragraphs (default: on)
 - **Strip ANSI codes** — removes terminal escape sequences (default: on)
-- **Normalize code block indent** — re-indents code blocks to 2 spaces (default: on)
+- **Normalize code block indent** — removes shared leading indentation from code blocks while preserving relative indentation (default: on)
 - **Parse emoji shortcodes** — converts Unicode Slack/IamCal emoji shortcodes from Emojibase 17.0.0 like `:rocket:` and `:large_green_circle:` (default: on). Custom/unknown names stay unchanged in copied output and are highlighted only in the preview.
 
 ## Tips
